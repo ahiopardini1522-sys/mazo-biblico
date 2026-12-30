@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -26,5 +26,10 @@ jobs:
           mkdir salida
           cp app/build/outputs/apk/release/app-release-unsigned.apk salida/
           cp "$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)lib/apksigner.jar" salida/
-      - uses: actions/upload-artifact@v4
-        with: { name: salida, path: salida }
+      - name: Dejar el resultado en la rama salida
+        run: |
+          cd salida
+          git init -q -b salida
+          git add -A
+          git -c user.name=github-actions -c user.email=github-actions@github.com commit -qm "APK sin firma de ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" salida
