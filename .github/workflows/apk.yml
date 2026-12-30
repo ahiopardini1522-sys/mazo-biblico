@@ -1,0 +1,30 @@
+name: Armar APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - name: Bajar las tipografías (licencia libre OFL)
+        run: |
+          cd app/src/main/assets/fuentes
+          b=https://raw.githubusercontent.com/google/fonts/main/ofl
+          curl -fsSL -o fredoka.ttf "$b/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf"
+          curl -fsSL -o nunito.ttf "$b/nunito/Nunito%5Bwght%5D.ttf"
+      - run: gradle --no-daemon assembleRelease
+      - name: Juntar el APK sin firma y la herramienta para firmarlo
+        run: |
+          mkdir salida
+          cp app/build/outputs/apk/release/app-release-unsigned.apk salida/
+          cp "$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)lib/apksigner.jar" salida/
+      - uses: actions/upload-artifact@v4
+        with: { name: salida, path: salida }

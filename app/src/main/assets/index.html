@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mazo de preguntas bíblicas</title>
+<style>
+@font-face{font-family:Fredoka;src:url(fuentes/fredoka.ttf);font-weight:300 700}
+@font-face{font-family:Nunito;src:url(fuentes/nunito.ttf);font-weight:200 1000}
+:root{--mantel:#5c1433;--hondo:#420c24;--papel:#fffdf8;--tinta:#2a1420;--c:#1f6fc9}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--mantel);color:#fff;font:600 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+h1,h2,.q,.resp b{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.todo{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,4vw,56px);align-items:center;max-width:1200px;margin:auto;padding:18px max(16px,3vw) 26px}
+.lado{text-align:center;display:grid;gap:18px;justify-items:center}
+h1{font-size:clamp(24px,3.2vw,36px);line-height:1.05;text-wrap:balance}
+#mazo{position:relative;display:block;width:min(66%,34vh,250px);aspect-ratio:5/7;margin:0 0 14px;padding:0;background:none;transition:transform .12s}
+#mazo:active{transform:translateY(5px)}
+#mazo i{position:absolute;inset:0;border-radius:20px;background:#f1e2c8;border:2px solid #cfb98f}
+#mazo i:nth-child(1){transform:translate(12px,14px)}#mazo i:nth-child(2){transform:translate(6px,7px)}
+#mazo svg{position:absolute;inset:0;width:100%;height:100%}
+#mazo.fin{opacity:.3;cursor:default}
+#quedan{margin:0;font-size:20px}
+.fila{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.fila button{min-height:48px;padding:0 16px;border-radius:24px;background:var(--hondo)}
+.fila button:disabled{opacity:.45;cursor:default}
+#filtros button{border:3px solid var(--k)}
+#filtros button[aria-pressed=true]{background:var(--k);color:var(--t)}
+</style>
+<div class="todo">
+<section class="lado">
+  <h1>Mazo de preguntas bíblicas</h1>
+  <button id="mazo" aria-label="Sacar una carta al azar"><i></i><i></i>
+      <svg viewBox="0 0 250 350" aria-hidden="true">
+        <rect width="250" height="350" rx="19" fill="#fffdf8"/>
+        <path d="M31 14H125V175H14V31Q14 14 31 14Z" fill="#f0b323"/><path d="M125 14H219Q236 14 236 31V175H125Z" fill="#1f6fc9"/>
+        <path d="M14 175H125V336H31Q14 336 14 319Z" fill="#d23c3c"/><path d="M125 175H236V319Q236 336 219 336H125Z" fill="#7d4fc0"/>
+        <circle cx="125" cy="175" r="84" fill="#fffdf8"/>
+        <path d="M125 142Q98 124 62 132V212Q98 204 125 222Z" fill="#f6e6c6" stroke="#5c1433" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M125 142Q152 124 188 132V212Q152 204 125 222Z" fill="#fff6e2" stroke="#5c1433" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M75 150q20-3 37 6M75 168q20-3 37 6M75 186q20-3 37 6M138 156q17-9 37-6M138 174q17-9 37-6M138 192q17-9 37-6" fill="none" stroke="#b98a4e" stroke-width="4" stroke-linecap="round"/>
+        <path d="M157 128V182l9-8 9 8V129Z" fill="#d23c3c"/>
+      </svg>
+  </button>
+  <p id="quedan" aria-live="polite"></p>
+  <div class="fila" id="filtros"></div>
+  <div class="fila"><button id="atras">Ver anterior</button><button id="tapa" aria-pressed="false">Tapar respuestas</button><button id="mezclar">Mezclar todo</button></div>
+</section>
+<style>
+.marco{container-type:inline-size;width:min(100%,600px);margin:auto}
+#carta{background:var(--c);color:var(--tinta);border-radius:5cqw;padding:2.4cqw 4.5cqw 4.5cqw;box-shadow:0 12px 0 var(--hondo);min-height:132cqw;display:flex;flex-direction:column;gap:2.6cqw}
+#carta.sale{animation:sale .32s ease-out}
+@keyframes sale{from{transform:translateX(-70px) rotate(-5deg);opacity:0}}
+#carta header{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--t)}
+#carta h2{font-size:7cqw;line-height:1.1}
+#carta header b{font:600 9.5cqw/1.15 Fredoka,Nunito,sans-serif}
+.p{flex:1;display:flex;flex-direction:column;border-radius:3.6cqw;overflow:hidden;background:var(--papel)}
+.q{flex:1;display:grid;place-items:center;text-align:center;padding:2.6cqw 4cqw;font-size:max(18px,4.5cqw);line-height:1.2;text-wrap:balance}
+.a{background:var(--s);padding:2.2cqw 4cqw 2.6cqw;text-align:center;font-size:max(15px,3.3cqw);line-height:1.35}
+.a p{margin:0}
+.a .r{font:600 max(20px,4.9cqw)/1.2 Fredoka,Nunito,sans-serif;margin-top:.8cqw}
+.op{display:grid;grid-template-columns:1fr 1fr;gap:0 4cqw}
+.a button{min-height:46px;margin-top:6px;padding:0 20px;border-radius:23px;background:var(--c);color:var(--t)}
+.vacia{flex:1;display:grid;place-items:center;text-align:center;background:var(--papel);border-radius:3.6cqw;padding:8cqw;font:600 6.4cqw/1.25 Fredoka,Nunito,sans-serif}
+@media(max-width:640px){.todo{grid-template-columns:minmax(0,1fr)}#mazo{width:120px}#carta{min-height:0}.lado{gap:12px}}
+</style>
+<div class="marco"><section id="carta" aria-live="polite"></section></div>
+</div>
+<script>
+{
+// 36 preguntas por color: de a tres, en orden, forman las cartas 1 a 12.
+// Cada línea: pregunta | respuesta | cita | pista | tres opciones falsas separadas por ;
+const CATS=[
+{id:'p',n:'Personajes',c:'#f0b323',t:'#2a1420',d:`
+Escapando de Jezabel, ¿qué profeta recibió comida de manos de un ángel?|Elías|1 Reyes 19:1-8|Venció a los profetas de Baal en el Carmelo.|Eliseo;Jeremías;Amós
+¿Con quién estaba casada Ana, la mamá de Samuel?|Con Elcana|1 Samuel 1:8|Su nombre empieza con E y tenía dos esposas.|Con Elí;Con Isaí;Con Booz
+¿Qué mujer inteligente estaba casada con el necio Nabal?|Abigail|1 Samuel 25:3|Después fue esposa de David.|Mical;Betsabé;Rut
+Después de Elí, ¿quién juzgó a Israel?|Samuel|1 Samuel 7:15|De niño oyó que Dios lo llamaba de noche.|Saúl;Sansón;Natán
+Elías golpeó el Jordán con su manto y pasó en seco. ¿Quién lo acompañaba?|Eliseo|2 Reyes 2:2-8|Se quedó con el manto de Elías.|Acab;Giezi;Abdías
+¿Qué nombre tenía el criado de Eliseo?|Giezi|2 Reyes 4:25|Por codicioso terminó con lepra.|Siba;Baruc;Urías
+¿Qué profeta logró que el hierro de un hacha flotara?|Eliseo|2 Reyes 6:5-6|Siguió la obra de Elías.|Elías;Isaías;Jonás
+David cuidó a un hijo de Jonatán que no podía caminar bien. ¿Quién era?|Mefi-boset|2 Samuel 9:3-7|Comía siempre a la mesa del rey.|Absalón;Is-boset;Adonías
+¿Qué nombre tenía la abuela de Timoteo?|Loida|2 Timoteo 1:5|Empieza con L y tiene cinco letras.|Lidia;Febe;Priscila
+¿Y la mamá de Timoteo?|Eunice|2 Timoteo 1:5|Era hija de Loida, según se entiende.|Dorcas;Marta;Damaris
+Pablo olvidó su capote y sus libros en Troas. ¿A quién le pidió que se los llevara?|A Timoteo|2 Timoteo 4:13|Dos cartas de la Biblia llevan su nombre.|A Tito;A Lucas;A Silas
+¿Quién fue el primer hijo que tuvo David?|Amnón|2 Samuel 3:2|Era medio hermano de Absalón.|Salomón;Absalón;Adonías
+Antes de Ester hubo otra reina. ¿Cuál era su nombre?|Vasti|Ester 1:12|No quiso presentarse en el banquete del rey.|Jezabel;Atalía;Mical
+¿Qué rey tomó a Ester por esposa?|Asuero|Ester 2:16-17|Gobernaba sobre 127 provincias.|Darío;Ciro;Nabucodonosor
+¿Con quién se casó Moisés en Madián?|Con Séfora|Éxodo 2:21|Era hija del sacerdote de Madián.|Con María;Con Débora;Con Noemí
+¿De quién era hijo Josué?|De Nun|Éxodo 33:11|El nombre tiene solo tres letras.|De Caleb;De Aarón;De Jefone
+Pablo le escribió a Filemón a favor de un esclavo suyo. ¿Cuál?|Onésimo|Filemón 10-16|Su nombre quiere decir «útil».|Epafras;Tíquico;Eutico
+¿Cómo se llamaba el papá de Abraham?|Taré|Génesis 11:26|Salió de Ur con su familia.|Nacor;Harán;Sem
+Rebeca se casó con Isaac. ¿Quién era el padre de ella?|Betuel|Génesis 24:15|Labán también era hijo suyo.|Labán;Nacor;Jetro
+¿Qué mujer dio a luz a Benjamín?|Raquel|Génesis 35:24|También fue la mamá de José.|Lea;Bilha;Zilpa
+Matusalén tuvo un nieto muy famoso. ¿Quién?|Noé|Génesis 5:25-29|Construyó algo enorme de madera.|Enoc;Sem;Set
+¿Quién fue el papá de Noé?|Lamec|Génesis 5:28-29|Era hijo de Matusalén.|Enoc;Jared;Cainán
+¿Quién ocupó el lugar de Judas Iscariote entre los doce?|Matías|Hechos 1:26|Lo eligieron echando suertes.|Bernabé;Silas;Esteban
+Un pariente de Pablo le avisó que querían matarlo. ¿Qué era de él?|Su sobrino|Hechos 23:16|Era hijo de su hermana.|Su primo;Su cuñado;Su tío
+¿Quién predicaba en Samaria cuando creyó Simón el mago?|Felipe|Hechos 8:13|Era uno de los siete que servían las mesas.|Pedro;Esteban;Bernabé
+El etíope que creyó en el camino era funcionario de una reina. ¿Cuál?|Candace|Hechos 8:27|Reina de los etíopes; empieza con C.|La reina de Sabá;Berenice;Drusila
+Saulo quedó ciego. ¿Quién oró por él y volvió a ver?|Ananías|Hechos 9:17|Vivía en Damasco y al principio tuvo miedo.|Pedro;Bernabé;Judas
+Pedro resucitó a una mujer que cosía ropa para las viudas. ¿Quién era?|Dorcas (Tabita)|Hechos 9:36-40|Vivía en Jope.|Lidia;Rode;Safira
+Desde la cruz, ¿a qué discípulo le confió Jesús a su madre?|A Juan, el discípulo amado|Juan 19:26-27|Era hermano de Jacobo.|A Pedro;A Andrés;A Tomás
+¿A qué apóstol le decían Dídimo, que significa gemelo?|A Tomás|Juan 20:24|Quiso ver las heridas para creer.|A Felipe;A Mateo;A Natanael
+¿Quién era el marido de la profetisa Débora?|Lapidot|Jueces 4:4|Su nombre empieza con L.|Barac;Sísara;Heber
+En casa de Pedro, Jesús curó a alguien con fiebre. ¿Quién era?|La suegra de Pedro|Lucas 4:38-39|Se levantó y se puso a servirles.|La hija de Pedro;El hermano de Pedro;El padre de Pedro
+Rut y Booz fueron bisabuelos de un rey. ¿Cuál?|David|Mateo 1:5-6|Antes de reinar cuidaba ovejas.|Saúl;Ezequías;Josías
+En la transfiguración aparecieron Moisés y un profeta. ¿Quién?|Elías|Mateo 17:3|Subió al cielo en un torbellino.|Isaías;Samuel;Daniel
+¿Qué discípulo era hermano de Pedro?|Andrés|Mateo 10:2|También era pescador.|Jacobo;Felipe;Bartolomé
+Rut siguió con Noemí, pero su otra nuera se volvió. ¿Cómo se llamaba?|Orfa|Rut 1:8-14|Son cuatro letras y termina en «fa».|Milca;Ana;Ada`},
+{id:'l',n:'Lugares',c:'#1f6fc9',t:'#fff',d:`
+Elías corrió más rápido que el carro de Acab. ¿Hasta dónde llegó?|Hasta Jezreel|1 Reyes 18:44-46|Ahí estaba la viña de Nabot.|Hasta Samaria;Hasta Jerusalén;Hasta Betel
+¿De qué pueblo venía Eliseo?|De Abel-mehola|1 Reyes 19:16|Es un nombre doble que empieza como el hermano de Caín.|De Belén;De Tisbe;De Anatot
+¿Dónde presentó Samuel a Saúl como rey ante el pueblo?|En Mizpa|1 Samuel 10:17-24|Empieza con M y tiene cinco letras.|En Belén;En Silo;En Hebrón
+David se refugió en una cueva y se le juntaron los afligidos. ¿Cuál era?|La cueva de Adulam|1 Samuel 22:1-2|Empieza con A.|La cueva de Macpela;La cueva de Maceda;La cueva de Horeb
+¿En qué desierto David pudo matar a Saúl y no lo hizo?|En En-gadi|1 Samuel 24:1-7|Está cerca del Mar Muerto y tiene un manantial.|En Sinaí;En Shur;En Parán
+Los ancianos fueron a pedirle un rey a Samuel. ¿Adónde?|A Ramá|1 Samuel 8:4|Era la ciudad donde vivía Samuel.|A Silo;A Gilgal;A Jericó
+En tiempos del rey Oseas, ¿adónde llevaron cautivo a Israel?|A Asiria|2 Reyes 17:1-6|Su capital fue Nínive.|A Babilonia;A Egipto;A Persia
+¿Desde qué monte vio Moisés la tierra prometida?|Desde el monte Nebo|Deuteronomio 32:49|Está en Moab, frente a Jericó.|Desde el Sinaí;Desde el Carmelo;Desde el Hermón
+El reino de Asuero llegaba hasta Etiopía. ¿Desde qué tierra lejana?|Desde la India|Ester 1:1|Hoy es uno de los países más poblados del mundo.|Desde Grecia;Desde Roma;Desde Egipto
+¿En qué ciudad tenía Asuero su trono?|En Susa|Ester 1:2|Está escondida en el nombre Susana.|En Babilonia;En Nínive;En Damasco
+Abraham compró una cueva para enterrar a Sara. ¿Cómo se llamaba?|Macpela|Génesis 23:19|Está en Hebrón y empieza con M.|Adulam;Maceda;Moriah
+Jacob soñó con una escalera al cielo. ¿Qué nombre le puso al lugar?|Bet-el|Génesis 28:19|Significa «casa de Dios».|Peniel;Mizpa;Siquem
+Jacob dijo que había visto a Dios cara a cara. ¿Cómo llamó a ese sitio?|Peniel|Génesis 32:30|Ahí luchó toda la noche.|Bet-el;Beerseba;Mahanaim
+¿En qué ciudad vivía el centurión Cornelio?|En Cesarea|Hechos 10:1|Lleva un nombre parecido al del emperador.|En Jope;En Damasco;En Tarso
+Después de matar a Abel, ¿en qué tierra vivió Caín?|En la tierra de Nod|Génesis 4:16|Al oriente del Edén; tres letras.|En Ur;En Uz;En Canaán
+Bernabé buscó a Saulo en Tarso. ¿A qué ciudad lo llevó?|A Antioquía|Hechos 11:25-26|Ahí nos llamaron cristianos por primera vez.|A Jerusalén;A Éfeso;A Corinto
+¿En qué ciudad apedrearon a Pablo y lo dieron por muerto?|En Listra|Hechos 14:8-20|Antes lo habían querido adorar.|En Atenas;En Filipos;En Roma
+¿Dónde creyó la gente que Pablo y Bernabé eran dioses?|En Listra|Hechos 14:8-11|Les decían Júpiter y Mercurio.|En Atenas;En Éfeso;En Chipre
+Pablo y Bernabé se separaron. ¿Adónde fue Bernabé con Marcos?|A Chipre|Hechos 15:39|Es una isla, y Bernabé era de ahí.|A Creta;A Malta;A Macedonia
+Pedro sanó a Eneas, que era paralítico. ¿En qué pueblo?|En Lida|Hechos 9:32-35|Queda cerca de Jope; cuatro letras.|En Samaria;En Cesarea;En Betania
+¿Dónde tuvo Pablo la visión del hombre de Macedonia?|En Troas|Hechos 16:8-11|Ahí también dejó su capote.|En Éfeso;En Corinto;En Filipos
+¿En qué tierra vivía Job?|En Uz|Job 1:1|Solo dos letras.|En Ur;En Nod;En Edom
+Ya en Canaán, ¿dónde levantó Israel el tabernáculo?|En Silo|Josué 18:1|Ahí creció el niño Samuel.|En Belén;En Jericó;En Hebrón
+Josué fue sepultado en un monte. ¿Cuál?|El monte de Efraín|Josué 24:29-30|Se llama igual que un hijo de José.|El monte Nebo;El monte Hermón;El monte Tabor
+¿Dónde enterraron los huesos de José?|En Siquem|Josué 24:32|En un terreno que había comprado Jacob.|En Hebrón;En Egipto;En Belén
+Las doce piedras que Josué puso en Gilgal salieron de un río. ¿Cuál?|El Jordán|Josué 4:20|En ese río bautizaron a Jesús.|El Nilo;El Éufrates;El Tigris
+¿En qué monte escribió Josué la ley sobre piedras?|En el monte Ebal|Josué 8:30-32|Era el monte de las maldiciones.|En el Sinaí;En el Carmelo;En el Hermón
+¿De qué ciudad era Felipe, el apóstol?|De Betsaida|Juan 12:21|De ahí eran también Pedro y Andrés.|De Nazaret;De Caná;De Magdala
+¿Cerca de qué ciudad habló Jesús con la samaritana?|De Sicar|Juan 4:5-7|Ahí estaba el pozo de Jacob.|De Betania;De Capernaum;De Naín
+Ya resucitado, Jesús se apareció a siete discípulos junto a un mar. ¿Cuál?|El mar de Tiberias|Juan 21:1|Es otro nombre del mar de Galilea.|El Mar Muerto;El Mar Rojo;El Mediterráneo
+¿Cómo se llamaba el estanque donde un ángel movía el agua?|Betesda|Juan 5:2-4|Estaba en Jerusalén y tenía cinco pórticos.|Siloé;Gabaón;Sicar
+¿Dónde vivía Manoa, el papá de Sansón?|En Zora|Jueces 13:2|Empieza con Z y tiene cuatro letras.|En Gaza;En Timnat;En Silo
+Gedeón derribó la torre de una ciudad que no le dio pan. ¿Cuál?|Peniel|Jueces 8:8-9 y 17|Ahí Jacob había luchado con Dios.|Jericó;Siquem;Gaza
+¿En qué ciudad resucitó Jesús al hijo de una viuda?|En Naín|Lucas 7:11-17|Empieza con N, pero no es Nazaret.|En Nazaret;En Caná;En Jericó
+Bartimeo pedía limosna a la salida de una ciudad. ¿De cuál?|De Jericó|Marcos 10:46|Sus muros se cayeron en tiempos de Josué.|De Jerusalén;De Belén;De Capernaum
+Israel salió del Sinaí. ¿En qué desierto paró la nube?|En el desierto de Parán|Números 10:12|Desde ahí salieron los espías.|En el de Shur;En el de Judea;En el de En-gadi`},
+{id:'n',n:'Naturaleza y objetos',c:'#d23c3c',t:'#fff',d:`
+Unos guerreros de David eran veloces sobre los montes. ¿Como qué animal?|Como gacelas|1 Crónicas 12:8|Corre por el campo dando saltos.|Como caballos;Como leopardos;Como águilas
+Saúl quiso clavar a David en la pared dos veces. ¿Con qué arma?|Con una lanza|1 Samuel 18:11|Es larga y termina en punta.|Con una flecha;Con una honda;Con un hacha
+Los filisteos devolvieron el arca con figuras de oro de un animal. ¿Cuál?|Ratones|1 Samuel 6:4|Les gusta el queso, dicen.|Toros;Palomas;Serpientes
+Isaías mandó poner una pasta de fruta sobre la llaga de Ezequías. ¿De qué era?|De higos|2 Reyes 20:7|Jesús maldijo un árbol que no tenía esta fruta.|De uvas;De dátiles;De granadas
+¿Qué hizo aumentar Eliseo en las vasijas de una viuda?|El aceite|2 Reyes 4:1-7|Se saca de la aceituna.|El vino;El agua;La miel
+¿Qué tiró Eliseo al agua para que flotara el hacha?|Un palo|2 Reyes 6:6|Lo cortó ahí mismo.|Una piedra;Una red;Un poco de sal
+David dijo que Saúl y Jonatán eran más ligeros que un ave. ¿Cuál?|El águila|2 Samuel 1:23|Es la reina de las aves.|El halcón;La paloma;El cuervo
+Eleazar peleó tanto que algo se le quedó pegado a la mano. ¿Qué era?|La espada|2 Samuel 23:9-10|Se guarda en una vaina.|El escudo;El arco;La lanza
+Cuando perdió la razón, ¿qué comía Nabucodonosor?|Hierba|Daniel 4:33|Lo mismo que los bueyes.|Langostas;Raíces;Frutas
+¿Qué creó Dios el quinto día?|Las aves y los peces|Génesis 1:20-23|Unos vuelan y otros nadan.|El sol y la luna;Las plantas;Al hombre
+Un viento del este llevó a Egipto una plaga que se comió todo lo verde. ¿Cuál?|Las langostas|Éxodo 10:13-15|Juan el Bautista también las comía.|Las ranas;Las moscas;Los piojos
+En la plaga de los insectos de Egipto, ¿qué golpeó Aarón con la vara?|El polvo de la tierra|Éxodo 8:17|De eso hizo Dios a Adán.|El agua del río;Una roca;Un árbol
+¿Qué árbol plantó Abraham en Beerseba?|Un tamarisco|Génesis 21:33|Empieza con T y crece en zonas secas.|Un cedro;Una higuera;Un olivo
+Dios mandó que produjera ganado, reptiles y animales según su especie. ¿A quién?|A la tierra|Génesis 1:24|La estamos pisando.|A las aguas;Al cielo;Al hombre
+Jacob puso algo delante de las ovejas de Labán en los bebederos. ¿Qué era?|Varas descortezadas|Génesis 30:37-39|Salieron de los árboles.|Piedras de colores;Lana teñida;Flores
+Después del diluvio, ¿qué plantó Noé?|Una viña|Génesis 9:20|De ahí sale el vino.|Un olivar;Un trigal;Una higuera
+Faraón soñó con siete espigas llenas. ¿De dónde salían todas?|De una sola caña|Génesis 41:22-24|Es el tallo de la planta.|De siete surcos;Del río;De una piedra
+Cuando se acabó el dinero, ¿qué entregaron los egipcios a José por comida?|Su ganado|Génesis 47:15-17|Vacas, ovejas, caballos…|Sus joyas;Sus casas;Sus armas
+Herodes no dio la gloria a Dios y murió comido por…|Gusanos|Hechos 12:23|Son chiquitos y se arrastran.|Leones;Perros;Buitres
+En Malta, ¿qué animal se le prendió de la mano a Pablo?|Una víbora|Hechos 28:3-5|Salió de entre las ramas del fuego.|Un escorpión;Un perro;Un lobo
+Los caldeos le robaron a Job unos animales. ¿Cuáles?|Los camellos|Job 1:17|Aguantan días sin tomar agua.|Las ovejas;Los bueyes;Los caballos
+Lázaro salió de la tumba atado de pies y manos. ¿Con qué?|Con vendas|Juan 11:38-44|Hoy se usan para cubrir heridas.|Con cadenas;Con sogas;Con cuero
+Sansón venció a mil filisteos. ¿Qué usó como arma?|Una quijada de asno|Jueces 15:15-16|Es un hueso con dientes.|Una espada;Una columna;Una honda
+Sansón juntó trescientos animales y les ató antorchas. ¿Cuáles eran?|Zorras|Jueces 15:4|Tienen fama de astutas.|Ovejas;Cabras;Perros
+¿Bajo qué árbol se sentó el ángel que habló con Gedeón?|Bajo una encina|Jueces 6:11|Da bellotas.|Bajo una palmera;Bajo un sicómoro;Bajo un cedro
+Gedeón separó a los que lamían el agua. ¿Como qué animal?|Como el perro|Jueces 7:5|Mueve la cola cuando está contento.|Como el león;Como el ciervo;Como el camello
+El buen samaritano puso dos cosas en las heridas: aceite y…|Vino|Lucas 10:33-34|Jesús lo hizo a partir de agua en Caná.|Miel;Agua;Sal
+Según Jesús, con fe se le puede decir a un monte que se eche…|En el mar|Marcos 11:23|Ahí hay olas.|En el fuego;En el valle;En el desierto
+En la casa de Jairo había músicos. ¿Qué instrumento tocaban?|La flauta|Mateo 9:23|Se toca soplando.|El arpa;El tambor;La cítara
+Los que levantaban el muro con Nehemías trabajaban con una mano. ¿Y en la otra?|La espada|Nehemías 4:17|En la armadura de Dios representa la Palabra.|Una antorcha;Una trompeta;Un rollo
+El pueblo quería carne y Dios trajo aves desde el mar. ¿Cuáles?|Codornices|Números 11:31|Son parecidas a una perdiz chica.|Palomas;Gansos;Cuervos
+La vara de Aarón floreció y dio un fruto. ¿Cuál?|Almendras|Números 17:8|Es un fruto seco que va en el turrón.|Higos;Aceitunas;Dátiles
+Proverbios habla de un bicho que está hasta en el palacio del rey. ¿Cuál?|La araña|Proverbios 30:28|Teje su propia casa. En otras versiones es la lagartija.|La mosca;La langosta;La abeja
+Las palabras amables se comparan con algo dulce. ¿Con qué?|Con un panal de miel|Proverbios 16:24|Lo hacen las abejas.|Con un racimo de uvas;Con un higo maduro;Con un vaso de leche
+¿De qué animalito tiene que aprender el perezoso?|De la hormiga|Proverbios 6:6|Junta comida en el verano.|De la abeja;Del conejo;De la oveja
+El gorrión y otra ave anidan cerca de los altares de Dios. ¿Cuál?|La golondrina|Salmo 84:3|Viaja lejos cuando cambia la estación.|La paloma;El cuervo;La cigüeña`},
+{id:'g',n:'Generales',c:'#7d4fc0',t:'#fff',d:`
+¿Cuántos años fue rey Salomón?|40 años|1 Reyes 11:42|Igual que los años de Israel en el desierto.|28 años;33 años;50 años
+¿En cuántos años terminó Salomón el templo?|En 7 años|1 Reyes 6:38|Los mismos que días tiene la semana.|En 3 años;En 12 años;En 20 años
+David tuvo miedo del rey Aquis. ¿Qué hizo para salvarse?|Se hizo pasar por loco|1 Samuel 21:13|Dejaba caer la saliva por la barba.|Se disfrazó de mujer;Se hizo el muerto;Se escondió en un pozo
+¿Cuántas piedras juntó David en el arroyo antes de enfrentar a Goliat?|Cinco|1 Samuel 17:40|Una por cada dedo de la mano.|Una;Tres;Siete
+¿Cuántas veces naufragó Pablo, según contó él mismo?|Tres veces|2 Corintios 11:25|El mismo número de veces que Pedro negó a Jesús.|Una vez;Dos veces;Cinco veces
+En Babilonia le cambiaron el nombre a Daniel. ¿Cómo le pusieron?|Beltsasar|Daniel 1:7|Empieza con B.|Sadrac;Mesac;Abed-nego
+¿Cuántos años estuvo Israel en Egipto?|430 años|Éxodo 12:40|Un poco más de cuatro siglos.|40 años;70 años;215 años
+Frente al mar, Dios le dijo a Moisés: levantá la vara y extendé…|La mano|Éxodo 14:16|Tiene cinco dedos.|El manto;El pie;La voz
+¿Qué les hizo Dios a los carros egipcios en el mar?|Les quitó las ruedas|Éxodo 14:25|Sin eso no se puede andar.|Los quemó;Los convirtió en piedra;Los partió con un rayo
+¿Con qué hicieron la torre de Babel?|Con ladrillos|Génesis 11:3|Se cuecen al fuego.|Con piedras;Con madera;Con mármol
+La mesa de los panes estaba recubierta de un metal. ¿Cuál?|Oro|Éxodo 25:23-24|El metal de las medallas del primer puesto.|Plata;Bronce;Hierro
+¿A qué tribu pertenecía Moisés?|A la de Leví|Éxodo 2:1-2|De ella salieron los sacerdotes.|A la de Judá;A la de Benjamín;A la de Efraín
+La esposa de Lot miró atrás. ¿En qué se convirtió?|En una estatua de sal|Génesis 19:26|Le da gusto a la comida.|En piedra;En ceniza;En arena
+¿Qué nombre tenía Abraham antes de que Dios se lo cambiara?|Abram|Génesis 17:5|Es casi igual, pero más corto.|Aram;Harán;Abner
+¿Con qué formó Dios al hombre?|Con polvo de la tierra|Génesis 2:7|Después le sopló aliento de vida.|Con agua;Con una costilla;Con luz
+¿Cuántos años vivió Matusalén?|969 años|Génesis 5:27|Le faltaron 31 para llegar a los mil.|365 años;777 años;930 años
+Faraón puso a José al frente de Egipto y se sacó algo de la mano para dárselo. ¿Qué?|Su anillo|Génesis 41:42|Los novios también se lo ponen.|Su cetro;Su guante;Su pulsera
+¿Dónde se vieron por primera vez Jacob y Raquel?|Junto a un pozo|Génesis 29:10|Ahí bebían las ovejas.|En una boda;En el templo;En el mercado
+Cuando todos entraron al arca, ¿quién cerró la puerta?|Dios|Génesis 7:16|El mismo que mandó la lluvia.|Noé;Sem;Un ángel
+¿A qué se dedicaba Simón, el de Samaria?|A la magia|Hechos 8:9|Asombraba a la gente con sus trucos.|A la pesca;A curtir cueros;A cobrar impuestos
+¿Qué profeta iba leyendo el etíope en su carro?|Isaías|Hechos 8:30|Leía sobre el cordero llevado al matadero.|Jeremías;Daniel;Ezequiel
+«Tú tienes palabras de vida eterna.» ¿En qué evangelio está?|En Juan|Juan 6:68|Lo escribió el discípulo amado.|En Mateo;En Marcos;En Lucas
+¿De qué tribu era Gedeón?|De Manasés|Jueces 6:15|Se llama como un hijo de José.|De Judá;De Dan;De Rubén
+Jesús sanó a diez leprosos. ¿Cuántos volvieron a dar las gracias?|Uno|Lucas 17:12-19|Y era samaritano.|Dos;Cinco;Nueve
+Antes de llamarse Pedro, ¿qué nombre tenía?|Simón|Marcos 3:16|Otro de los doce también se llamaba así, el zelote.|Saulo;Leví;José
+¿Con qué llamaba Moisés al pueblo a reunirse?|Con dos trompetas de plata|Números 10:1-2|Hay que soplar fuerte.|Con campanas;Con tambores;Con antorchas
+Según Proverbios, ¿qué embellece la cara?|Un corazón alegre|Proverbios 15:13|Se nota cuando uno sonríe.|La riqueza;El perfume;La juventud
+¿Qué cargo tenía Erasto en su ciudad?|Tesorero|Romanos 16:23|Manejaba la plata.|Médico;Soldado;Juez
+¿Cuántos libros tiene el Antiguo Testamento en la Biblia evangélica?|39|Contando el índice de la Biblia|Con los 27 del Nuevo suman 66.|27;46;66
+¿De qué pueblo venía Rut?|De Moab|Rut 1:4|Era descendiente de Lot.|De Egipto;De Edom;De Filistea
+¿Qué libro tiene 66 capítulos, igual que los libros de la Biblia?|Isaías|Contando sus capítulos|Es un profeta mayor.|Jeremías;Génesis;Ezequiel
+¿Cuántos libros tiene el Nuevo Testamento?|27|Contando el índice de la Biblia|Es tres por nueve.|21;29;39
+¿Cuántos de los cuatro evangelios no los escribió un apóstol?|Dos: Marcos y Lucas|Lista de los doce: Mateo 10:2-4|La mitad.|Uno;Tres;Ninguno
+¿Con qué libro termina el Antiguo Testamento?|Malaquías|Último libro antes de Mateo|Empieza con «Mala», pero es muy bueno.|Zacarías;Daniel;Sofonías
+¿En qué libro se cuenta el diluvio?|En Génesis|Génesis 6 al 8|Es el primero de todos.|En Éxodo;En Job;En Josué
+¿Qué libro de la Biblia tiene menos versículos?|2 Juan, con 13|Contando sus versículos|Es una carta del apóstol del amor.|Filemón;Judas;3 Juan`}];
+// Ayuda de cada pregunta: o opciones, p pista, c cita, z pista falsa
+const AY={p:'poc pco poc opc oco coc opc cpo pco opp cpo pco',l:'coc oco oco poc coc coc coc cop cpo poc ocp cpo',n:'ocp opc pco ocp ozc pcp cop ocp opc pop opp poc',g:'opc poc ozc opc poc opc pco pco cpo poc pop pzo'};
+const SUAVE={p:'#ffe08a',l:'#a9d0f7',n:'#f7b9b2',g:'#d3bdf0'};
+const K=[];
+for(const c of CATS){
+  const l=c.d.trim().split('\n').map(x=>{const[q,r,ci,pi,f]=x.split('|');return{q,r,ci,pi,f:f.split(';')}});
+  AY[c.id].split(' ').forEach((a,i)=>K.push({id:c.id+(i+1),n:i+1,k:c,ps:l.slice(i*3,i*3+3).map((p,j)=>({...p,a:a[j]}))}));
+}
+const por=Object.fromEntries(K.map(x=>[x.id,x])),$=i=>document.getElementById(i),CL='mazo-biblico-2';
+let S={h:[],on:CATS.map(c=>c.id),tapa:false};
+try{const g=JSON.parse(localStorage.getItem(CL));if(g&&Array.isArray(g.h)&&Array.isArray(g.on))S={h:g.h.filter(i=>por[i]),on:g.on.filter(i=>CATS.some(c=>c.id===i)),tapa:!!g.tapa}}catch{}
+if(!S.on.length)S.on=CATS.map(c=>c.id);
+let v=S.h.length-1;
+const guardar=()=>{try{localStorage.setItem(CL,JSON.stringify(S))}catch{}};
+const libres=()=>K.filter(x=>S.on.includes(x.k.id)&&!S.h.includes(x.id));
+const orden=(p,id)=>{let n=0;for(const ch of id+p.q)n=(n*31+ch.charCodeAt(0))%997;const o=[...p.f];o.splice(n%4,0,p.r);return o};
+const ayuda=(p,id)=>p.a==='o'?`<div class="op">${orden(p,id).map(t=>`<span>${t}</span>`).join('')}</div>`:p.a==='p'?`<p>Pista: ${p.pi}</p>`:p.a==='z'?`<p>Pista falsa: ${p.f[0]}</p>`:`<p>${p.ci}</p>`;
+const resp=p=>`<p class="r">${p.r}</p>${p.a==='c'?'':`<p>${p.ci}</p>`}`;
+function mostrar(anim){
+  const x=por[S.h[v]],e=$('carta');
+  e.style.cssText=x?`--c:${x.k.c};--t:${x.k.t};--s:${SUAVE[x.k.id]}`:'--c:#1f6fc9;--t:#fff';
+  e.className='';
+  if(!x){e.innerHTML='<header><h2>Tocá el mazo</h2></header><div class="vacia">Sale una carta al azar y ya no vuelve al mazo.</div>';return}
+  e.innerHTML=`<header><h2>${x.k.n}</h2><b>${x.n}</b></header>`+x.ps.map((p,i)=>`<div class="p"><div class="q">${p.q}</div><div class="a">${ayuda(p,x.id)}<div class="z">${S.tapa?`<button data-i="${i}">Ver respuesta</button>`:resp(p)}</div></div></div>`).join('');
+  if(anim){void e.offsetWidth;e.classList.add('sale')}
+}
+function cuenta(){
+  const n=libres().length;
+  $('quedan').textContent=n>1?`Quedan ${n} cartas`:n?'Queda 1 carta':S.h.length===K.length?'Ya salieron las 48 cartas':'No quedan cartas de estos colores';
+  $('mazo').classList.toggle('fin',!n);
+  $('atras').disabled=v<1&&v>=S.h.length-1;
+  $('atras').textContent=v<S.h.length-1?'Volver a la última':'Ver anterior';
+  $('tapa').textContent=S.tapa?'Mostrar respuestas':'Tapar respuestas';
+  $('mezclar').textContent='Mezclar todo';seguro=false;
+  for(const c of CATS){const b=$('f-'+c.id);b.setAttribute('aria-pressed',S.on.includes(c.id));b.textContent=`${c.n} ${K.filter(k=>k.k===c&&!S.h.includes(k.id)).length}`}
+}
+let seguro=false,ult=0;
+$('filtros').innerHTML=CATS.map(c=>`<button id="f-${c.id}" style="--k:${c.c};--t:${c.t}"></button>`).join('');
+for(const c of CATS)$('f-'+c.id).onclick=()=>{
+  const n=S.on.includes(c.id)?S.on.filter(i=>i!==c.id):[...S.on,c.id];
+  if(n.length){S.on=n;cuenta();guardar()}
+};
+$('mazo').onclick=()=>{
+  const t=Date.now(),l=libres();if(t-ult<400||!l.length)return;ult=t;
+  S.h.push(l[Math.floor(Math.random()*l.length)].id);v=S.h.length-1;mostrar(true);cuenta();guardar();
+};
+$('atras').onclick=()=>{v=v<S.h.length-1?S.h.length-1:v-1;mostrar(true);cuenta()};
+$('tapa').onclick=()=>{S.tapa=!S.tapa;mostrar();cuenta();guardar()};
+$('mezclar').onclick=()=>{if(!seguro&&S.h.length){seguro=true;$('mezclar').textContent='¿Seguro? Tocá de nuevo';return}S.h=[];v=-1;mostrar();cuenta();guardar()};
+$('carta').onclick=e=>{const b=e.target.closest('[data-i]');if(b)b.parentNode.innerHTML=resp(por[S.h[v]].ps[b.dataset.i])};
+mostrar();cuenta();
+}
+</script>
+</body>
+</html>

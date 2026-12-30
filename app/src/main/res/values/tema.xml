@@ -1,0 +1,8 @@
+<resources>
+    <color name="mantel">#5C1433</color>
+    <style name="Tema" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/mantel</item>
+        <item name="android:statusBarColor">@color/mantel</item>
+        <item name="android:navigationBarColor">@color/mantel</item>
+    </style>
+</resources>
