@@ -70,7 +70,13 @@ h1{font-size:clamp(24px,3.2vw,36px);line-height:1.05;text-wrap:balance}
 .a .r{font:600 max(20px,4.9cqw)/1.2 Fredoka,Nunito,sans-serif;margin-top:.8cqw}
 .op{display:grid;grid-template-columns:1fr 1fr;gap:0 4cqw}
 .a button{min-height:46px;margin-top:6px;padding:0 20px;border-radius:23px;background:var(--c);color:var(--t)}
+.giro{min-height:48px;border-radius:24px;background:var(--papel);color:var(--tinta);flex:none;font-size:18px}
+.v{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;background:var(--papel);border-radius:3.6cqw;padding:2cqw 4cqw;font-size:var(--z,18px);line-height:1.38}
+.v h3{margin:0 0 .15em;font:600 1.2em/1.2 Fredoka,Nunito,sans-serif}
+.v p,.rv{margin:0}.v small{font-size:.86em;margin-top:.3em;font-style:italic}
+.rv{color:var(--t);text-align:center;font-size:14px}
 .vacia{flex:1;display:grid;place-items:center;text-align:center;background:var(--papel);border-radius:3.6cqw;padding:8cqw;font:600 6.4cqw/1.25 Fredoka,Nunito,sans-serif}
+@media(orientation:landscape) and (min-width:641px){.marco{width:min(100%,600px,max(400px,68vh))}}
 @media(max-width:640px){.todo{grid-template-columns:minmax(0,1fr)}#mazo{width:120px}#carta{min-height:0}.lado{gap:12px}}
 </style>
 <div class="marco"><section id="carta" aria-live="polite"></section></div>
@@ -231,10 +237,148 @@ Según Proverbios, ¿qué embellece la cara?|Un corazón alegre|Proverbios 15:13
 // Ayuda de cada pregunta: o opciones, p pista, c cita, z pista falsa
 const AY={p:'poc pco poc opc oco coc opc cpo pco opp cpo pco',l:'coc oco oco poc coc coc coc cop cpo poc ocp cpo',n:'ocp opc pco ocp ozc pcp cop ocp opc pop opp poc',g:'opc poc ozc opc poc opc pco pco cpo poc pop pzo'};
 const SUAVE={p:'#ffe08a',l:'#a9d0f7',n:'#f7b9b2',g:'#d3bdf0'};
+// Dorso: cita, texto de la Reina-Valera 1909 (dominio público) y, si hace falta, una aclaración.
+const DORSO=[["1 Reyes 19:5-6","Y echándose debajo del enebro, quedóse dormido: y he aquí luego un ángel que le tocó, y le dijo: Levántate, come. Entonces él miró, y he aquí á su cabecera una torta cocida sobre las ascuas, y un vaso de agua: y comió y bebió, y volvióse á dormir."],
+["1 Samuel 1:8","Y Elcana su marido le dijo: Anna, ¿por qué lloras? ¿y por qué no comes? ¿y por qué está afligido tu corazón? ¿No te soy yo mejor que diez hijos?"],
+["1 Samuel 25:3","El nombre de aquel varón era Nabal, y el nombre de su mujer, Abigail. Y era aquella mujer de buen entendimiento y de buena gracia; mas el hombre era duro y de malos hechos; y era del linaje de Caleb."],
+["1 Samuel 7:15","Y juzgó Samuel á Israel todo el tiempo que vivió."],
+["2 Reyes 2:8","Tomando entonces Elías su manto, doblólo, é hirió las aguas, las cuales se apartaron á uno y á otro lado, y pasaron ambos en seco."],
+["2 Reyes 4:25","Partióse pues, y vino al varón de Dios al monte del Carmelo. Y cuando el varón de Dios la vió de lejos, dijo á su criado Giezi: He aquí la Sunamita."],
+["2 Reyes 6:5-6","Y aconteció que derribando uno un árbol, cayósele el hacha en el agua; y dió voces, diciendo: ¡Ah, señor mío, que era emprestada! Y el varón de Dios dijo: ¿Dónde cayó? Y él le mostró el lugar. Entonces cortó él un palo, y echólo allí; é hizo nadar el hierro."],
+["2 Samuel 9:6-7","Y venido Mephi-boseth, hijo de Jonathán hijo de Saúl, á David, postróse sobre su rostro, é hizo reverencia. Y dijo David: Mephi-boseth. Y él respondió: He aquí tu siervo. Y díjole David: No tengas temor, porque yo á la verdad haré contigo misericordia por amor de Jonathán tu padre, y te haré volver todas las tierras de Saúl tu padre; y tú comerás siempre pan á mi mesa."],
+["2 Timoteo 1:5","Trayendo á la memoria la fe no fingida que hay en ti, la cual residió primero en tu abuela Loida, y en tu madre Eunice; y estoy cierto que en ti también."],
+["2 Timoteo 1:5","Trayendo á la memoria la fe no fingida que hay en ti, la cual residió primero en tu abuela Loida, y en tu madre Eunice; y estoy cierto que en ti también."],
+["2 Timoteo 4:13","Trae, cuando vinieres, el capote que dejé en Troas en casa de Carpo: y los libros, mayormente los pergaminos."],
+["2 Samuel 3:2","Y nacieron hijos á David en Hebrón: su primogénito fué Ammón, de Ahinoam Jezreelita."],
+["Ester 1:12","Mas la reina Vasthi no quiso comparecer á la orden del rey, enviada por mano de los eunucos; y enojóse el rey muy mucho, y encendióse en él su ira."],
+["Ester 2:16-17","Fué pues Esther llevada al rey Assuero á su casa real en el mes décimo, que es el mes de Tebeth, en el año séptimo de su reinado. Y el rey amó á Esther sobre todas las mujeres, y halló gracia y benevolencia delante de él más que todas las vírgenes; y puso la corona real en su cabeza, é hízola reina en lugar de Vasthi."],
+["Éxodo 2:21","Y Moisés acordó en morar con aquel varón; y él dió á Moisés á su hija Séphora."],
+["Éxodo 33:11","Y hablaba Jehová á Moisés cara á cara, como habla cualquiera á su compañero. Y volvíase al campo; mas el joven Josué, su criado, hijo de Nun, nunca se apartaba de en medio del tabernáculo."],
+["Filemón 10-11","Ruégote por mi hijo Onésimo, que he engendrado en mis prisiones, El cual en otro tiempo te fué inútil, mas ahora á ti y á mí es útil."],
+["Génesis 11:26","Y vivió Thare setenta años, y engendró á Abram, y á Nachôr, y á Harán."],
+["Génesis 24:15","Y aconteció que antes que él acabase de hablar, he aquí Rebeca, que había nacido á Bethuel, hijo de Milca, mujer de Nachôr hermano de Abraham, la cual salía con su cántaro sobre su hombro."],
+["Génesis 35:24","Los hijos de Rachêl: José, y Benjamín."],
+["Génesis 5:25 y 28-29","Y vivió Mathusalam ciento ochenta y siete años, y engendró á Lamech. (…) Y vivió Lamech ciento ochenta y dos años, y engendró un hijo: Y llamó su nombre Noé, diciendo: Este nos aliviará de nuestras obras, y del trabajo de nuestras manos, á causa de la tierra que Jehová maldijo."],
+["Génesis 5:28-29","Y vivió Lamech ciento ochenta y dos años, y engendró un hijo: Y llamó su nombre Noé, diciendo: Este nos aliviará de nuestras obras, y del trabajo de nuestras manos, á causa de la tierra que Jehová maldijo."],
+["Hechos 1:26","Y les echaron suertes, y cayó la suerte sobre Matías; y fué contado con los once apóstoles."],
+["Hechos 23:16","Entonces un hijo de la hermana de Pablo, oyendo las asechanzas, fué, y entró en la fortaleza, y dió aviso á Pablo."],
+["Hechos 8:12-13","Mas cuando creyeron á Felipe, que anunciaba el evangelio del reino de Dios y el nombre de Jesucristo, se bautizaban hombres y mujeres. El mismo Simón creyó también entonces, y bautizándose, se llegó á Felipe: y viendo los milagros y grandes maravillas que se hacían, estaba atónito."],
+["Hechos 8:27","Entonces él se levantó, y fué: y he aquí un Etiope, eunuco, gobernador de Candace, reina de los Etiopes, el cual era puesto sobre todos sus tesoros, y había venido á adorar á Jerusalem."],
+["Hechos 9:17","Ananías entonces fué, y entró en la casa, y poniéndole las manos encima, dijo: Saulo hermano, el Señor Jesús, que te apareció en el camino por donde venías, me ha enviado para que recibas la vista y seas lleno de Espíritu Santo."],
+["Hechos 9:36 y 40","Entonces en Joppe había una discípula llamada Tabita, que si lo declaras, quiere decir Dorcas. Esta era llena de buenas obras y de limosnas que hacía. (…) Entonces echados fuera todos, Pedro puesto de rodillas, oró; y vuelto al cuerpo, dijo: Tabita, levántate. Y ella abrió los ojos, y viendo á Pedro, incorporóse."],
+["Juan 19:26-27","Y como vió Jesús á la madre, y al discípulo que él amaba, que estaba presente, dice á su madre: Mujer, he ahí tu hijo. Después dice al discípulo: He ahí tu madre. Y desde aquella hora el discípulo la recibió consigo."],
+["Juan 20:24","Empero Tomás, uno de los doce, que se dice el Dídimo, no estaba con ellos cuando Jesús vino."],
+["Jueces 4:4","Y gobernaba en aquel tiempo á Israel una mujer, Débora, profetisa, mujer de Lapidoth."],
+["Lucas 4:38-39","Y levantándose Jesús de la sinagoga, entró en casa de Simón: y la suegra de Simón estaba con una grande fiebre; y le rogaron por ella. E inclinándose hacia ella, riñó á la fiebre; y la fiebre la dejó; y ella levantándose luego, les servía."],
+["Mateo 1:5-6","Y Salmón engendró de Rachâb á Booz, y Booz engendró de Ruth á Obed: y Obed engendró á Jessé: Y Jessé engendró al rey David: y el rey David engendró á Salomón de la que fué mujer de Urías."],
+["Mateo 17:3","Y he aquí les aparecieron Moisés y Elías, hablando con él."],
+["Mateo 10:2","Y los nombres de los doce apóstoles son estos: el primero, Simón, que es dicho Pedro, y Andrés su hermano; Jacobo, hijo de Zebedeo, y Juan su hermano."],
+["Rut 1:14","Mas ellas alzando otra vez su voz, lloraron: y Orpha besó á su suegra, mas Ruth se quedó con ella."],
+["1 Reyes 18:45-46","Y aconteció, estando en esto, que los cielos se oscurecieron con nubes y viento; y hubo una gran lluvia. Y subiendo Achâb, vino á Jezreel. Y la mano de Jehová fué sobre Elías, el cual ciñó sus lomos, y vino corriendo delante de Achâb hasta llegar á Jezreel."],
+["1 Reyes 19:16","Y á Jehú hijo de Nimsi, ungirás por rey sobre Israel; y á Eliseo hijo de Saphat, de Abelmehula, ungirás para que sea profeta en lugar de ti."],
+["1 Samuel 10:17 y 24","Y Samuel convocó el pueblo á Jehová en Mizpa; (…) Y Samuel dijo á todo el pueblo: ¿Habéis visto al que ha elegido Jehová, que no hay semejante á él en todo el pueblo? Entonces el pueblo clamó con alegría, diciendo: Viva el rey."],
+["1 Samuel 22:1-2","Y yéndose David de allí escapóse á la cueva de Adullam; lo cual como oyeron sus hermanos y toda la casa de su padre, vinieron allí á él. Y juntáronse con él todos los afligidos, y todo el que estaba adeudado, y todos los que se hallaban en amargura de espíritu, y fué hecho capitán de ellos: y tuvo consigo como cuatrocientos hombres."],
+["1 Samuel 24:1-2","Entonces David subió de allí, y habitó en los parajes fuertes en Engaddi. Y como Saúl volvió de los Filisteos, diéronle aviso diciendo: He aquí que David está en el desierto de Engaddi."],
+["1 Samuel 8:4-5","Entonces todos los ancianos de Israel se juntaron, y vinieron á Samuel en Rama, Y dijéronle: He aquí tú has envejecido, y tus hijos no van por tus caminos: por tanto, constitúyenos ahora un rey que nos juzgue, como todas las gentes."],
+["2 Reyes 17:6","En el año nueve de Oseas tomó el rey de Asiria á Samaria, y trasportó á Israel á Asiria, y púsolos en Hala, y en Habor, junto al río de Gozán, y en las ciudades de los Medos."],
+["Deuteronomio 32:49","Sube á este monte de Abarim, al monte Nebo, que está en la tierra de Moab, que está en derecho de Jericó, y mira la tierra de Canaán, que yo doy por heredad á los hijos de Israel."],
+["Ester 1:1","Y aconteció en los días de Assuero, (el Assuero que reinó desde la India hasta la Etiopía sobre ciento veinte y siete provincias,)"],
+["Ester 1:2","Que en aquellos días, asentado que fué el rey Assuero en la silla de su reino, la cual estaba en Susán capital del reino.","Susán es Susa."],
+["Génesis 23:19","Y después de esto sepultó Abraham á Sara su mujer en la cueva de la heredad de Macpela enfrente de Mamre, que es Hebrón en la tierra de Canaán."],
+["Génesis 28:19","Y llamó el nombre de aquel lugar Beth-el, bien que Luz era el nombre de la ciudad primero."],
+["Génesis 32:30","Y llamó Jacob el nombre de aquel lugar, Peniel: porque vi á Dios cara á cara, y fué librada mi alma."],
+["Hechos 10:1","Y había un varón en Cesarea llamado Cornelio, centurión de la compañía que se llamaba la Italiana."],
+["Génesis 4:16","Y salió Caín de delante de Jehová, y habitó en tierra de Nod, al oriente de Edén."],
+["Hechos 11:25-26","Después partió Bernabé á Tarso á buscar á Saulo; y hallado, le trajo á Antioquía. Y conversaron todo un año allí con la iglesia, y enseñaron á mucha gente; y los discípulos fueron llamados Cristianos primeramente en Antioquía."],
+["Hechos 14:8 y 19","Y un hombre de Listra, impotente de los pies, estaba sentado, cojo desde el vientre de su madre, que jamás había andado. (…) Entonces sobrevinieron unos Judíos de Antioquía y de Iconio, que persuadieron á la multitud, y habiendo apedreado á Pablo, le sacaron fuera de la ciudad, pensando que estaba muerto."],
+["Hechos 14:8 y 11","Y un hombre de Listra, impotente de los pies, estaba sentado, cojo desde el vientre de su madre, que jamás había andado. (…) Entonces las gentes, visto lo que Pablo había hecho, alzaron la voz, diciendo en lengua licaónica: Dioses semejantes á hombres han descendido á nosotros."],
+["Hechos 15:39","Y hubo tal contención entre ellos, que se apartaron el uno del otro; y Bernabé tomando á Marcos, navegó á Cipro.","Cipro es Chipre."],
+["Hechos 9:32-34","Y aconteció que Pedro, andándolos á todos, vino también á los santos que habitaban en Lydda. Y halló allí á uno que se llamaba Eneas, que hacía ocho años que estaba en cama, que era paralítico. Y le dijo Pedro: Eneas, Jesucristo te sana; levántate, y hazte tu cama. Y luego se levantó."],
+["Hechos 16:8-9","Y pasando á Misia, descendieron á Troas. Y fué mostrada á Pablo de noche una visión: Un varón Macedonio se puso delante, rogándole, y diciendo: Pasa á Macedonia, y ayúdanos."],
+["Job 1:1","Hubo un varón en tierra de Hus, llamado Job; y era este hombre perfecto y recto, y temeroso de Dios, y apartado del mal.","Hus es Uz."],
+["Josué 18:1","Y toda la congregación de los hijos de Israel se juntó en Silo, y asentaron allí el tabernáculo del testimonio, después que la tierra les fué sujeta."],
+["Josué 24:30","Y enterráronlo en el término de su posesión en Timnath-sera, que está en el monte de Ephraim, al norte del monte de Gaas."],
+["Josué 24:32","Y enterraron en Sichêm los huesos de José que los hijos de Israel habían traído de Egipto, en la parte del campo que Jacob compró de los hijos de Hemor padre de Sichêm, por cien corderas; y fué en posesión á los hijos de José."],
+["Josué 4:20","Y Josué erigió en Gilgal las doce piedras que habían traído del Jordán."],
+["Josué 8:30 y 32","Entonces Josué edificó un altar á Jehová Dios de Israel en el monte de Ebal, (…) También escribió allí en piedras la repetición de la ley de Moisés, la cual él había escrito delante de los hijos de Israel."],
+["Juan 12:21","Estos pues, se llegaron á Felipe, que era de Bethsaida de Galilea, y rogáronle, diciendo: Señor, querríamos ver á Jesús."],
+["Juan 4:5-7","Vino, pues, á una ciudad de Samaria que se llamaba Sichâr, junto á la heredad que Jacob dió á José su hijo. Y estaba allí la fuente de Jacob. Pues Jesús, cansado del camino, así se sentó á la fuente. Era como la hora de sexta. Vino una mujer de Samaria á sacar agua: y Jesús le dice: Dame de beber."],
+["Juan 21:1-2","Después se manifestó Jesús otra vez á sus discípulos en la mar de Tiberias; y manifestóse de esta manera. Estaban juntos Simón Pedro, y Tomás, llamado el Dídimo, y Natanael, el que era de Caná de Galilea, y los hijos de Zebedeo, y otros dos de sus discípulos."],
+["Juan 5:2 y 4","Y hay en Jerusalem á la puerta del ganado un estanque, que en hebraico es llamado Bethesda, el cual tiene cinco portales. (…) Porque un ángel descendía á cierto tiempo al estanque, y revolvía el agua; y el que primero descendía en el estanque después del movimiento del agua, era sano de cualquier enfermedad que tuviese."],
+["Jueces 13:2","Y había un hombre de Sora, de la tribu de Dan, el cual se llamaba Manoa; y su mujer era estéril, que nunca había parido.","Sora es Zora."],
+["Jueces 8:8-9 y 17","Y de allí subió á Penuel, y hablóles las mismas palabras. Y los de Penuel le respondieron como habían respondido los de Succoth. Y él habló también á los de Penuel, diciendo: Cuando yo tornare en paz, derribaré esta torre. (…) Asimismo derribó la torre de Penuel, y mató á los de la ciudad.","Penuel es Peniel."],
+["Lucas 7:11 y 15","Y aconteció después, que él iba á la ciudad que se llama Naín, é iban con él muchos de sus discípulos, y gran compañía. (…) Entonces se incorporó el que había muerto, y comenzó á hablar. Y dióle á su madre."],
+["Marcos 10:46","Entonces vienen á Jericó: y saliendo él de Jericó y sus discípulos y una gran compañía, Bartimeo el ciego, hijo de Timeo, estaba sentado junto al camino mendigando."],
+["Números 10:12","Y movieron los hijos de Israel por sus partidas del desierto de Sinaí; y paró la nube en el desierto de Parán."],
+["1 Crónicas 12:8","También de los de Gad se huyeron á David, estando en la fortaleza en el desierto, muy valientes hombres de guerra para pelear, dispuestos á hacerlo con escudo y pavés: sus rostros como rostros de leones, y ligeros como las cabras monteses.","La Reina-Valera 1960 dice «gacelas»."],
+["1 Samuel 18:11","Y arrojó Saúl la lanza, diciendo: Enclavaré á David en la pared. Y dos veces se apartó de él David."],
+["1 Samuel 6:4","Y ellos dijeron: ¿Y qué será la expiación que le pagaremos? Y ellos respondieron: Conforme al número de los príncipes de los Filisteos, cinco hemorroides de oro, y cinco ratones de oro, porque la misma plaga que todos tienen, tienen también vuestros príncipes."],
+["2 Reyes 20:7","Y dijo Isaías: Tomad masa de higos. Y tomándola, pusieron sobre la llaga, y sanó."],
+["2 Reyes 4:5-6","Y partióse la mujer de él, y cerró la puerta tras sí y tras sus hijos; y ellos le llegaban los vasos, y ella echaba del aceite. Y como los vasos fueron llenos, dijo á un hijo suyo: Tráeme aún otro vaso. Y él dijo: No hay más vasos. Entonces cesó el aceite."],
+["2 Reyes 6:6","Y el varón de Dios dijo: ¿Dónde cayó? Y él le mostró el lugar. Entonces cortó él un palo, y echólo allí; é hizo nadar el hierro."],
+["2 Samuel 1:23","Saúl y Jonathán, amados y queridos en su vida, en su muerte tampoco fueron apartados: más ligeros que águilas, más fuertes que leones."],
+["2 Samuel 23:10","Este, levantándose, hirió á los Filisteos hasta que su mano se cansó, y quedósele contraída á la espada. Aquel día Jehová hizo gran salud: y volvióse el pueblo en pos de él solamente á tomar el despojo."],
+["Daniel 4:33","En la misma hora se cumplió la palabra sobre Nabucodonosor, y fué echado de entre los hombres; y comía hierba como los bueyes, y su cuerpo se bañaba con el rocío del cielo, hasta que su pelo creció como de águila, y sus uñas como de aves."],
+["Génesis 1:21 y 23","Y crió Dios las grandes ballenas, y toda cosa viva que anda arrastrando, que las aguas produjeron según su género, y toda ave alada según su especie: y vió Dios que era bueno. (…) Y fué la tarde y la mañana el día quinto."],
+["Éxodo 10:13 y 15","Y extendió Moisés su vara sobre la tierra de Egipto, y Jehová trajo un viento oriental sobre el país todo aquel día y toda aquella noche; y á la mañana el viento oriental trajo la langosta: (…) Y cubrió la faz de todo el país, y oscurecióse la tierra; y consumió toda la hierba de la tierra, y todo el fruto de los árboles que había dejado el granizo; que no quedó cosa verde en árboles ni en hierba del campo, por toda la tierra de Egipto."],
+["Éxodo 8:17","Y ellos lo hicieron así; y Aarón extendió su mano con su vara, é hirió el polvo de la tierra, el cual se volvió piojos, así en los hombres como en las bestias: todo el polvo de la tierra se volvió piojos en todo el país de Egipto."],
+["Génesis 21:33","Y plantó Abraham un bosque en Beer-seba, é invocó allí el nombre de Jehová Dios eterno.","La Reina-Valera 1960 dice «un árbol tamarisco»."],
+["Génesis 1:24","Y dijo Dios: Produzca la tierra seres vivientes según su género, bestias y serpientes y animales de la tierra según su especie: y fué así."],
+["Génesis 30:37 y 39","Y tomóse Jacob varas de álamo verdes, y de avellano, y de castaño, y descortezó en ellas mondaduras blancas, descubriendo así lo blanco de las varas. (…) Y concebían las ovejas delante de las varas, y parían borregos listados, pintados y salpicados de diversos colores."],
+["Génesis 9:20","Y comenzó Noé á labrar la tierra, y plantó una viña."],
+["Génesis 41:22","Vi también soñando, que siete espigas subían en una misma caña llenas y hermosas."],
+["Génesis 47:16-17","Y José dijo: Dad vuestros ganados, y yo os daré por vuestros ganados, si se ha acabado el dinero. Y ellos trajeron sus ganados á José; y José les dió alimentos por caballos, y por el ganado de las ovejas, y por el ganado de las vacas, y por asnos: y sustentólos de pan por todos sus ganados aquel año."],
+["Hechos 12:23","Y luego el ángel del Señor le hirió, por cuanto no dió la gloria á Dios; y espiró comido de gusanos."],
+["Hechos 28:3 y 5","Entonces habiendo Pablo recogido algunos sarmientos, y puéstolos en el fuego, una víbora, huyendo del calor, le acometió á la mano. (…) Mas él, sacudiendo la víbora en el fuego, ningún mal padeció."],
+["Job 1:17","Todavía estaba éste hablando, y vino otro que dijo: Los Caldeos hicieron tres escuadrones, y dieron sobre los camellos, y tomáronlos, é hirieron á los mozos á filo de espada; y solamente escapé yo solo para traerte las nuevas."],
+["Juan 11:44","Y el que había estado muerto, salió, atadas las manos y los pies con vendas; y su rostro estaba envuelto en un sudario. Díceles Jesús: Desatadle, y dejadle ir."],
+["Jueces 15:15","Y hallando una quijada de asno fresca, extendió la mano y tomóla, é hirió con ella á mil hombres."],
+["Jueces 15:4","Y fué Samsón y cogió trescientas zorras, y tomando teas, y trabando aquéllas por las colas, puso entre cada dos colas una tea."],
+["Jueces 6:11","Y vino el ángel de Jehová, y sentóse debajo del alcornoque que está en Ophra, el cual era de Joas Abiezerita; y su hijo Gedeón estaba sacudiendo el trigo en el lagar, para hacerlo esconder de los Madianitas.","La Reina-Valera 1960 dice «encina»."],
+["Jueces 7:5","Entonces llevó el pueblo á las aguas: y Jehová dijo á Gedeón: Cualquiera que lamiere las aguas con su lengua como lame el perro, aquél pondrás aparte; asimismo cualquiera que se doblare sobre sus rodillas para beber."],
+["Lucas 10:33-34","Mas un Samaritano que transitaba, viniendo cerca de él, y viéndole, fué movido á misericordia; Y llegándose, vendó sus heridas, echándoles aceite y vino; y poniéndole sobre su cabalgadura, llevóle al mesón, y cuidó de él."],
+["Marcos 11:23","Porque de cierto os digo que cualquiera que dijere á este monte: Quítate, y échate en la mar, y no dudare en su corazón, mas creyere que será hecho lo que dice, lo que dijere le será hecho."],
+["Mateo 9:23","Y llegado Jesús á casa del principal, viendo los tañedores de flautas, y la gente que hacía bullicio."],
+["Nehemías 4:17","Los que edificaban en el muro, y los que llevaban cargas y los que cargaban, con la una mano trabajaban en la obra, y en la otra tenían la espada."],
+["Números 11:31","Y salió un viento de Jehová, y trajo codornices de la mar, y dejólas sobre el real, un día de camino de la una parte, y un día de camino de la otra, en derredor del campo, y casi dos codos sobre la haz de la tierra."],
+["Números 17:8","Y aconteció que el día siguiente vino Moisés al tabernáculo del testimonio; y he aquí que la vara de Aarón de la casa de Leví había brotado, y echado flores, y arrojado renuevos, y producido almendras."],
+["Proverbios 30:28","La araña, ase con las manos, y está en palacios de rey."],
+["Proverbios 16:24","Panal de miel son los dichos suaves: suavidad al alma y medicina á los huesos."],
+["Proverbios 6:6","Ve á la hormiga, oh perezoso, mira sus caminos, y sé sabio."],
+["Salmo 84:3","Aun el gorrión halla casa, y la golondrina nido para sí, donde ponga sus pollos en tus altares, oh Jehová de los ejércitos, rey mío, y Dios mío."],
+["1 Reyes 11:42","Y los días que Salomón reinó en Jerusalem sobre todo Israel, fueron cuarenta años."],
+["1 Reyes 6:38","Y en el undécimo año, en el mes de Bul, que es el mes octavo, fué acabada la casa con todas sus pertenencias, y con todo lo necesario. Edificóla pues, en siete años."],
+["1 Samuel 21:12-13","Y David puso en su corazón estas palabras, y tuvo gran temor de Achîs rey de Gath. Y mudó su habla delante de ellos, y fingióse loco entre sus manos, y escribía en las portadas de las puertas, dejando correr su saliva por su barba."],
+["1 Samuel 17:40","Tomó su cayado en su mano, y escogióse cinco piedras lisas del arroyo, y púsolas en el saco pastoril y en el zurrón que traía, y con su honda en su mano vase hacia el Filisteo."],
+["2 Corintios 11:25","Tres veces he sido azotado con varas; una vez apedreado; tres veces he padecido naufragio; una noche y un día he estado en lo profundo de la mar."],
+["Daniel 1:7","A los cuales el príncipe de los eunucos puso nombres: y puso á Daniel, Beltsasar; y á Ananías, Sadrach; y á Misael, Mesach; y á Azarías, Abed-nego."],
+["Éxodo 12:40","El tiempo que los hijos de Israel habitaron en Egipto, fué cuatrocientos treinta años."],
+["Éxodo 14:16","Y tú alza tu vara, y extiende tu mano sobre la mar, y divídela; y entren los hijos de Israel por medio de la mar en seco."],
+["Éxodo 14:25","Y quitóles las ruedas de sus carros, y trastornólos gravemente. Entonces los Egipcios dijeron: Huyamos de delante de Israel, porque Jehová pelea por ellos contra los Egipcios."],
+["Génesis 11:3-4","Y dijeron los unos á los otros: Vaya, hagamos ladrillo y cozámoslo con fuego. Y fuéles el ladrillo en lugar de piedra, y el betún en lugar de mezcla. Y dijeron: Vamos, edifiquémonos una ciudad y una torre, cuya cúspide llegue al cielo; y hagámonos un nombre, por si fuéremos esparcidos sobre la faz de toda la tierra."],
+["Éxodo 25:23-24","Harás asimismo una mesa de madera de Sittim: su longitud será de dos codos, y de un codo su anchura, y su altura de codo y medio. Y la cubrirás de oro puro, y le has de hacer una cornisa de oro alrededor."],
+["Éxodo 2:1-2","Un varón de la familia de Leví fué, y tomó por mujer una hija de Leví: La cual concibió, y parió un hijo: y viéndolo que era hermoso, túvole escondido tres meses."],
+["Génesis 19:26","Entonces la mujer de Lot miró atrás, á espaldas de él, y se volvió estatua de sal."],
+["Génesis 17:5","Y no se llamará más tu nombre Abram, sino que será tu nombre Abraham, porque te he puesto por padre de muchedumbre de gentes."],
+["Génesis 2:7","Formó, pues, Jehová Dios al hombre del polvo de la tierra, y alentó en su nariz soplo de vida; y fué el hombre en alma viviente."],
+["Génesis 5:27","Fueron, pues, todos los días de Mathusalam, novecientos sesenta y nueve años; y murió."],
+["Génesis 41:42","Entonces Faraón quitó su anillo de su mano, y púsolo en la mano de José, é hízole vestir de ropas de lino finísimo, y puso un collar de oro en su cuello."],
+["Génesis 29:10","Y sucedió que, como Jacob vió á Rachêl, hija de Labán hermano de su madre, y á las ovejas de Labán el hermano de su madre, llegóse Jacob, y removió la piedra de sobre la boca del pozo, y abrevó el ganado de Labán hermano de su madre."],
+["Génesis 7:16","Y los que vinieron, macho y hembra de toda carne vinieron, como le había mandado Dios: y Jehová le cerró la puerta."],
+["Hechos 8:9","Y había un hombre llamado Simón, el cual había sido antes mágico en aquella ciudad, y había engañado la gente de Samaria, diciéndose ser algún grande."],
+["Hechos 8:30","Y acudiendo Felipe, le oyó que leía el profeta Isaías, y dijo: Mas ¿entiendes lo que lees?"],
+["Juan 6:68","Y respondióle Simón Pedro: Señor, ¿á quién iremos? tú tienes palabras de vida eterna."],
+["Jueces 6:15","Entonces le respondió: Ah, Señor mío, ¿con qué tengo de salvar á Israel? He aquí que mi familia es pobre en Manasés, y yo el menor en la casa de mi padre."],
+["Lucas 17:15-16","Entonces uno de ellos, como se vió que estaba limpio, volvió, glorificando á Dios á gran voz; Y derribóse sobre el rostro á sus pies, dándole gracias: y éste era Samaritano."],
+["Marcos 3:16","A Simón, al cual puso por nombre Pedro."],
+["Números 10:2","Hazte dos trompetas de plata; de obra de martillo las harás, las cuales te servirán para convocar la congregación, y para hacer mover el campo."],
+["Proverbios 15:13","El corazón alegre hermosea el rostro: mas por el dolor de corazón el espíritu se abate."],
+["Romanos 16:23","Salúdaos Gayo, mi huésped, y de toda la iglesia. Salúdaos Erasto, tesorero de la ciudad, y el hermano Cuarto."],0,["Rut 1:4","Los cuales tomaron para sí mujeres de Moab, el nombre de la una Orpha, y el nombre de la otra Ruth; y habitaron allí unos diez años."],0,0,["Mateo 10:2-4","Y los nombres de los doce apóstoles son estos: el primero, Simón, que es dicho Pedro, y Andrés su hermano; Jacobo, hijo de Zebedeo, y Juan su hermano; Felipe, y Bartolomé; Tomás, y Mateo el publicano; Jacobo hijo de Alfeo, y Lebeo, por sobrenombre Tadeo; Simón el Cananita y Judas Iscariote, que también le entregó."],0,["Génesis 7:17","Y fué el diluvio cuarenta días sobre la tierra; y las aguas crecieron, y alzaron el arca, y se elevó sobre la tierra."],0];
 const K=[];
+let nd=0;
 for(const c of CATS){
   const l=c.d.trim().split('\n').map(x=>{const[q,r,ci,pi,f]=x.split('|');return{q,r,ci,pi,f:f.split(';')}});
-  AY[c.id].split(' ').forEach((a,i)=>K.push({id:c.id+(i+1),n:i+1,k:c,ps:l.slice(i*3,i*3+3).map((p,j)=>({...p,a:a[j]}))}));
+  AY[c.id].split(' ').forEach((a,i)=>K.push({id:c.id+(i+1),n:i+1,k:c,ps:l.slice(i*3,i*3+3).map((p,j)=>({...p,a:a[j],d:DORSO[nd++]}))}));
 }
 const por=Object.fromEntries(K.map(x=>[x.id,x])),$=i=>document.getElementById(i),CL='mazo-biblico-2';
 let S={h:[],on:CATS.map(c=>c.id),tapa:false};
@@ -245,13 +389,35 @@ const guardar=()=>{try{localStorage.setItem(CL,JSON.stringify(S))}catch{}};
 const libres=()=>K.filter(x=>S.on.includes(x.k.id)&&!S.h.includes(x.id));
 const orden=(p,id)=>{let n=0;for(const ch of id+p.q)n=(n*31+ch.charCodeAt(0))%997;const o=[...p.f];o.splice(n%4,0,p.r);return o};
 const ayuda=(p,id)=>p.a==='o'?`<div class="op">${orden(p,id).map(t=>`<span>${t}</span>`).join('')}</div>`:p.a==='p'?`<p>Pista: ${p.pi}</p>`:p.a==='z'?`<p>Pista falsa: ${p.f[0]}</p>`:`<p>${p.ci}</p>`;
-const resp=p=>`<p class="r">${p.r}</p>${p.a==='c'?'':`<p>${p.ci}</p>`}`;
-function mostrar(anim){
+const resp=p=>`<p class="r">${p.r}</p>`;
+const giro=t=>`<button class="giro" id="giro">${t}</button>`;
+function dorso(x){
+  return x.ps.map(p=>p.d?`<div class="v"><h3>${p.d[0]}</h3><p>${p.d[1]}</p>${p.d[2]?`<small>${p.d[2]}</small>`:''}</div>`:`<div class="v"><h3>${p.r}</h3><p>${p.ci}.</p></div>`).join('')+'<p class="rv">Texto: Reina-Valera 1909</p>'+giro('Volver a las preguntas');
+}
+let atras=false,gira=false;
+function voltear(){
+  if(gira||!por[S.h[v]])return;
+  const e=$('carta'),q=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const fin=()=>{const h=e.offsetHeight;atras=!atras;mostrar(false,h)};
+  if(q||!e.animate){fin();return}
+  gira=true;
+  const a=e.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:150,easing:'ease-in'});
+  a.onfinish=()=>{fin();gira=false;e.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:180,easing:'ease-out'})};
+}
+function mostrar(anim,alto){
+  if(anim)atras=false;
   const x=por[S.h[v]],e=$('carta');
   e.style.cssText=x?`--c:${x.k.c};--t:${x.k.t};--s:${SUAVE[x.k.id]}`:'--c:#1f6fc9;--t:#fff';
   e.className='';
-  if(!x){e.innerHTML='<header><h2>Tocá el mazo</h2></header><div class="vacia">Sale una carta al azar y ya no vuelve al mazo.</div>';return}
-  e.innerHTML=`<header><h2>${x.k.n}</h2><b>${x.n}</b></header>`+x.ps.map((p,i)=>`<div class="p"><div class="q">${p.q}</div><div class="a">${ayuda(p,x.id)}<div class="z">${S.tapa?`<button data-i="${i}">Ver respuesta</button>`:resp(p)}</div></div></div>`).join('');
+  if(!x){atras=false;e.innerHTML='<header><h2>Tocá el mazo</h2></header><div class="vacia">Sale una carta al azar y ya no vuelve al mazo.</div>';return}
+  const cab=`<header><h2>${x.k.n}</h2><b>${x.n}</b></header>`;
+  if(atras){
+    e.classList.add('dorso');e.innerHTML=cab+dorso(x);
+    // La letra se achica hasta que el dorso mida lo mismo que el frente.
+    if(alto){e.style.minHeight=alto+'px';let z=Math.min(22,e.offsetWidth*.04);do e.style.setProperty('--z',z+'px');while(e.offsetHeight>alto+2&&(z-=.5)>=15)}
+    return;
+  }
+  e.innerHTML=cab+x.ps.map((p,i)=>`<div class="p"><div class="q">${p.q}</div><div class="a">${ayuda(p,x.id)}<div class="z">${S.tapa?`<button data-i="${i}">Ver respuesta</button>`:resp(p)}</div></div></div>`).join('')+giro('Ver citas bíblicas');
   if(anim){void e.offsetWidth;e.classList.add('sale')}
 }
 function cuenta(){
@@ -275,9 +441,9 @@ $('mazo').onclick=()=>{
   S.h.push(l[Math.floor(Math.random()*l.length)].id);v=S.h.length-1;mostrar(true);cuenta();guardar();
 };
 $('atras').onclick=()=>{v=v<S.h.length-1?S.h.length-1:v-1;mostrar(true);cuenta()};
-$('tapa').onclick=()=>{S.tapa=!S.tapa;mostrar();cuenta();guardar()};
+$('tapa').onclick=()=>{S.tapa=!S.tapa;atras=false;mostrar();cuenta();guardar()};
 $('mezclar').onclick=()=>{if(!seguro&&S.h.length){seguro=true;$('mezclar').textContent='¿Seguro? Tocá de nuevo';return}S.h=[];v=-1;mostrar();cuenta();guardar()};
-$('carta').onclick=e=>{const b=e.target.closest('[data-i]');if(b)b.parentNode.innerHTML=resp(por[S.h[v]].ps[b.dataset.i])};
+$('carta').onclick=e=>{const b=e.target.closest('[data-i]');if(b)b.parentNode.innerHTML=resp(por[S.h[v]].ps[b.dataset.i]);else voltear()};
 mostrar();cuenta();
 }
 </script>
